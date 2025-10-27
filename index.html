@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 50%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      background: linear-gradient(135deg, #1e2739 0%, #16213e 100%);
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(102, 126, 234, 0.2);
+      width: 100%;
+      max-width: 480px;
+      border: 1px solid rgba(102, 126, 234, 0.2);
+    }
+
+    h1 {
+      text-align: center;
+      color: #e8f0ff;
+      margin-bottom: 28px;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid rgba(102, 126, 234, 0.3);
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      transition: all 0.3s ease;
+      background-color: rgba(30, 39, 57, 0.8);
+      color: #e8f0ff;
+    }
+
+    input::placeholder {
+      color: #7a8fa6;
+    }
+
+    input:focus {
+      border-color: #667eea;
+      background-color: rgba(30, 39, 57, 0.95);
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+    }
+
+    button {
+      padding: 14px 32px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.7);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .error {
+      color: #ff6b6b;
+      text-align: center;
+      margin: 20px 0;
+      font-size: 14px;
+      display: none;
+      background-color: rgba(255, 107, 107, 0.1);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border-left: 4px solid #ff6b6b;
+    }
+
+    .loading {
+      text-align: center;
+      color: #667eea;
+      display: none;
+      font-size: 16px;
+      padding: 24px;
+      color: #a8c5ff;
+    }
+
+    .spinner {
+      border: 4px solid rgba(102, 126, 234, 0.2);
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .weather-info {
+      display: none;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .city-name {
+      text-align: center;
+      font-size: 28px;
+      color: #e8f0ff;
+      margin-bottom: 24px;
+      font-weight: 700;
+    }
+
+    .temperature-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #e8f0ff;
+      padding: 32px 24px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4), 0 0 20px rgba(102, 126, 234, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .temperature-card h3 {
+      font-size: 14px;
+      text-transform: uppercase;
+      opacity: 0.95;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .temperature-card p {
+      font-size: 56px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .temperature-card .condition {
+      font-size: 18px;
+      opacity: 0.95;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .info-box {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      padding: 20px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(102, 126, 234, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .info-box:hover {
+      border-color: #667eea;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3), 0 0 15px rgba(102, 126, 234, 0.15);
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+    }
+
+    .info-box h3 {
+      color: #a8c5ff;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .info-box p {
+      font-size: 26px;
+      color: #e8f0ff;
+      font-weight: 700;
+    }
+
+    /* Tablet and Small Devices - 360px */
+    @media (max-width: 360px) {
+      .container {
+        padding: 20px;
+        border-radius: 12px;
+      }
+
+      h1 {
+        font-size: 26px;
+        margin-bottom: 20px;
+      }
+
+      .search-box {
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      input {
+        padding: 12px 16px;
+        font-size: 14px;
+      }
+
+      button {
+        padding: 5px 15px;
+        font-size: 14px;
+      }
+
+      .city-name {
+        font-size: 22px;
+        margin-bottom: 18px;
+      }
+
+      .temperature-card {
+        padding: 24px 18px;
+        margin-bottom: 18px;
+      }
+
+      .temperature-card p {
+        font-size: 44px;
+      }
+
+      .temperature-card .condition {
+        font-size: 16px;
+      }
+
+      .info-grid {
+        gap: 12px;
+      }
+
+      .info-box {
+        padding: 16px 12px;
+      }
+
+      .info-box h3 {
+        font-size: 11px;
+        margin-bottom: 8px;
+      }
+
+      .info-box p {
+        font-size: 22px;
+      }
+    }
+
+    /* Laptop and Large Screens - 1920px and above */
+    @media (min-width: 1920px) {
+      .container {
+        max-width: 800px;
+        padding: 48px 56px;
+      }
+
+      h1 {
+        font-size: 48px;
+        margin-bottom: 40px;
+      }
+
+      .search-box {
+        gap: 16px;
+        margin-bottom: 48px;
+      }
+
+      input {
+        padding: 18px 24px;
+        font-size: 18px;
+      }
+
+      button {
+        padding: 18px 48px;
+        font-size: 18px;
+      }
+
+      .city-name {
+        font-size: 42px;
+        margin-bottom: 36px;
+      }
+
+      .temperature-card {
+        padding: 48px 40px;
+        margin-bottom: 36px;
+      }
+
+      .temperature-card h3 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+
+      .temperature-card p {
+        font-size: 88px;
+        margin-bottom: 12px;
+      }
+
+      .temperature-card .condition {
+        font-size: 24px;
+      }
+
+      .info-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+
+      .info-box {
+        padding: 32px 24px;
+      }
+
+      .info-box h3 {
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+
+      .info-box p {
+        font-size: 40px;
+      }
+    }
+
+    /* Medium Screens - Tablets */
+    @media (min-width: 768px) and (max-width: 1024px) {
+      .container {
+        max-width: 600px;
+        padding: 32px;
+      }
+
+      h1 {
+        font-size: 36px;
+        margin-bottom: 32px;
+      }
+
+      .search-box {
+        gap: 14px;
+        margin-bottom: 36px;
+      }
+
+      input {
+        padding: 16px 20px;
+        font-size: 16px;
+      }
+
+      button {
+        padding: 16px 36px;
+        font-size: 16px;
+      }
+
+      .city-name {
+        font-size: 32px;
+        margin-bottom: 28px;
+      }
+
+      .temperature-card {
+        padding: 36px 28px;
+        margin-bottom: 28px;
+      }
+
+      .temperature-card p {
+        font-size: 64px;
+      }
+
+      .info-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .info-box {
+        padding: 24px 18px;
+      }
+
+      .info-box p {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🌤️ Weather App</h1>
+
+    <!-- Search Box -->
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Enter city name...">
+      <button onclick="searchWeather()">Search</button>
+    </div>
+
+    <!-- Loading Message -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Loading weather data...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error" id="error"></div>
+
+    <!-- Weather Information -->
+    <div class="weather-info" id="weatherInfo">
+      <div class="city-name" id="cityName"></div>
+
+      <!-- Temperature Card -->
+      <div class="temperature-card">
+        <h3>Current Temperature</h3>
+        <p id="temperature"></p>
+        <div class="condition" id="condition"></div>
+      </div>
+
+      <!-- Info Grid -->
+      <div class="info-grid">
+        <div class="info-box">
+          <h3>Humidity</h3>
+          <p id="humidity"></p>
+        </div>
+
+        <div class="info-box">
+          <h3>Wind Speed</h3>
+          <p id="windSpeed"></p>
+        </div>
+
+        <div class="info-box">
+          <h3>Feels Like</h3>
+          <p id="feelsLike"></p>
+        </div>
+
+        <div class="info-box">
+          <h3>Pressure</h3>
+          <p id="pressure"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Weather data for different cities
+    const citiesWeatherData = {
+      "karachi": {
+        name: "Karachi",
+        country: "Pakistan",
+        temp: 32,
+        condition: "Sunny & Warm",
+        humidity: 65,
+        windSpeed: 12,
+        feelsLike: 35,
+        pressure: 1013
+      },
+      "lahore": {
+        name: "Lahore",
+        country: "Pakistan",
+        temp: 28,
+        condition: "Partly Cloudy",
+        humidity: 58,
+        windSpeed: 15,
+        feelsLike: 30,
+        pressure: 1015
+      },
+      "islamabad": {
+        name: "Islamabad",
+        country: "Pakistan",
+        temp: 25,
+        condition: "Cloudy & Cool",
+        humidity: 70,
+        windSpeed: 10,
+        feelsLike: 26,
+        pressure: 1012
+      },
+      "multan": {
+        name: "Multan",
+        country: "Pakistan",
+        temp: 35,
+        condition: "Hot & Clear",
+        humidity: 45,
+        windSpeed: 8,
+        feelsLike: 38,
+        pressure: 1010
+      },
+      "peshawar": {
+        name: "Peshawar",
+        country: "Pakistan",
+        temp: 26,
+        condition: "Clear Skies",
+        humidity: 52,
+        windSpeed: 11,
+        feelsLike: 27,
+        pressure: 1014
+      },
+      "quetta": {
+        name: "Quetta",
+        country: "Pakistan",
+        temp: 22,
+        condition: "Cool & Pleasant",
+        humidity: 60,
+        windSpeed: 9,
+        feelsLike: 21,
+        pressure: 1011
+      }
+    };
+
+    // Main function to search weather
+    function searchWeather() {
+      // Get city name from input
+      const city = document.getElementById("cityInput").value.trim().toLowerCase();
+
+      // Validate: Check if city is empty
+      if (city === "") {
+        displayError("Please enter a city name");
+        return;
+      }
+
+      // Show loading state
+      showLoading(true);
+      hideError();
+
+      // Simulate API delay
+      setTimeout(function () {
+        // Check if city exists in our data
+        if (citiesWeatherData[city]) {
+          // Display the weather data
+          displayWeather(citiesWeatherData[city]);
+          showLoading(false);
+        } else {
+          // Show error if city not found
+          displayError("City not found. Try: Karachi, Lahore, Islamabad, Multan, Peshawar, Quetta");
+          showLoading(false);
+        }
+      }, 800);
+    }
+
+    // Function to display weather data on page
+    function displayWeather(data) {
+      // Display city and country name
+      document.getElementById("cityName").textContent =
+        data.name + ", " + data.country;
+
+      // Display temperature in Celsius
+      document.getElementById("temperature").textContent =
+        data.temp + "°C";
+
+      // Display weather condition
+      document.getElementById("condition").textContent =
+        data.condition;
+
+      // Display humidity percentage
+      document.getElementById("humidity").textContent =
+        data.humidity + "%";
+
+      // Display wind speed
+      document.getElementById("windSpeed").textContent =
+        data.windSpeed + " km/h";
+
+      // Display feels like temperature
+      document.getElementById("feelsLike").textContent =
+        data.feelsLike + "°C";
+
+      // Display pressure
+      document.getElementById("pressure").textContent =
+        data.pressure + " mb";
+
+      // Show weather information container
+      document.getElementById("weatherInfo").style.display = "block";
+    }
+
+    // Function to display error message
+    function displayError(message) {
+      document.getElementById("error").textContent = message;
+      document.getElementById("error").style.display = "block";
+      document.getElementById("weatherInfo").style.display = "none";
+    }
+
+    // Function to hide error message
+    function hideError() {
+      document.getElementById("error").style.display = "none";
+    }
+
+    // Function to show/hide loading message
+    function showLoading(show) {
+      if (show) {
+        document.getElementById("loading").style.display = "block";
+      } else {
+        document.getElementById("loading").style.display = "none";
+      }
+    }
+
+    // Allow Enter key to trigger search
+    document.getElementById("cityInput").addEventListener("keypress", function (event) {
+      if (event.key === "Enter") {
+        searchWeather();
+      }
+    });
+  </script>
+</body>
+
+</html>
