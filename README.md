@@ -1,6 +1,6 @@
 # 🌤️ SkyCast-Weather
 
-![SkyCast-Weather Preview](SkyCast-Weather.png)
+![SkyCast-Weather Preview](Asset/SkyCast-Weather.png)
 
 ## 🚀 Live Demo
 
