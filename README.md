@@ -4,7 +4,7 @@
 
 ## 🚀 Live Demo
 
-> _[Click Here to See Live App 🔴](YAHAN APNA VERCEL KA LINK PASTE KAREIN)_
+> _[Click Here to See Live App 🔴](https://hmahmd.github.io/skycast-weather-app/)_
 
 ## 📖 About The Project
 
